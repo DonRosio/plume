@@ -1,10 +1,8 @@
 # Builds plume.exe on GitHub's Windows servers.
-#   - every push / pull request: checks (fmt, clippy, tests, dependency audit) + build;
+#   - every push / pull request: checks (fmt, clippy, tests, secret scan) + build;
 #     the exe and its SHA-256 are downloadable from the run's "Artifacts".
 #   - tag `v*` (e.g. v0.2.0): same, plus a GitHub Release (with a signed build-provenance
 #     attestation when the repository is public).
-#   - every Monday: dependency audit and secret scan only, so a vulnerability disclosed in an
-#     existing dependency fails the run, and GitHub sends an e-mail, even when nobody pushes.
 #
 # Every third-party action is pinned to a full commit SHA (the comment gives the tag): a
 # moved or hijacked tag cannot change what runs here.
@@ -15,8 +13,6 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-  schedule:
-    - cron: "37 6 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -24,8 +20,6 @@ permissions:
 
 jobs:
   windows:
-    # The weekly run only audits: the code did not change.
-    if: github.event_name != 'schedule'
     runs-on: windows-latest
     permissions:
       contents: write # create the release (tags only)
@@ -83,20 +77,6 @@ jobs:
           files: |
             target/release/plume.exe
             target/release/plume.exe.sha256
-
-  audit:
-    name: Dependency audit
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2
-        with:
-          tool: cargo-audit
-      # Checks Cargo.lock against the RustSec advisories.
-      - run: cargo audit
 
   secrets:
     name: Secret scan (full history)

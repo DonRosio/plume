@@ -111,10 +111,8 @@ The `.github/workflows/build.yml` file has GitHub's Windows servers compile Plum
 neither Rust nor the Visual Studio tools (several GB).
 
 1. Fork this repository (or push a copy to a private repository of your own).
-2. On every push, the **Actions** tab checks the code (format, lint, tests, dependency audit, secret
-   scan over the whole history) and builds; `plume.exe` and its SHA-256 are downloadable under
-   "Artifacts". Every Monday, the audit and the secret scan also run without a push: a vulnerability
-   found in the meantime in a dependency makes the run fail, and GitHub e-mails you.
+2. On every push, the **Actions** tab checks the code (format, lint, tests, secret scan over the
+   whole history) and builds; `plume.exe` and its SHA-256 are downloadable under "Artifacts".
 3. For a release: create a `v…` tag (for example `v0.2.0`). A **Release** is published with
    `plume.exe` and its SHA-256.
 
@@ -221,7 +219,7 @@ role:
 - **Validate on my Windows machine**: build, behaviour, memory measurements.
 
 The code was written with Claude, then checked: unit tests of the security rules, strict static
-analysis (clippy), dependency audit, automatic build and publication on GitHub. The main flaws found
+analysis (clippy), automatic build and publication on GitHub. The main flaws found
 during reviews were fixed: pop-ups able to replace the window, SmartScreen disabled by default in the
 wry library, booby-trapped DLLs.
 
